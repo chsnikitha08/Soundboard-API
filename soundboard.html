@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Soundboard</title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f0f8ff; 
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 50px;
+            margin: 0;
+            color: #333;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #ffd1dc, #c1f0f6);
+            border-radius: 40px;
+            padding: 50px 30px;
+            width: 90%;
+            max-width: 900px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h1 {
+            color: #ff6f91;
+            font-size: 3rem;
+            margin-bottom: 40px;
+            text-shadow: 0 0 8px rgba(255, 111, 145, 0.4);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 50px;
+            flex-wrap: wrap;
+            background: rgba(255, 255, 255, 0.25);
+            padding: 20px 30px;
+            border-radius: 30px;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(6px);
+        }
+
+        label {
+            font-size: 1.1rem;
+            color: #ff6f91;
+            font-weight: 600;
+        }
+
+        input[type="range"] {
+            accent-color: #ffb6c1;
+            width: 160px;
+        }
+
+        #muteBtn {
+            background: #ffb6c1;
+            color: #fff;
+            padding: 12px 28px;
+            border-radius: 25px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 8px 20px rgba(255, 182, 193, 0.4);
+        }
+
+        #muteBtn:hover {
+            background: #ff8fa3;
+            transform: scale(1.05);
+        }
+
+        
+        .soundboard {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap; 
+            gap: 20px;
+            padding: 30px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        
+        .soundboard button {
+            background: #fff;
+            color: #ff6f91;
+            padding: 22px 35px;
+            border-radius: 50px;
+            border: none;
+            font-weight: 600;
+            font-size: 1.2rem;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 182, 193, 0.3);
+            transition: all 0.3s;
+            min-width: 130px;
+            flex-shrink: 0;
+        }
+
+        .soundboard button:hover {
+            transform: translateY(-6px) scale(1.05);
+            box-shadow: 0 15px 35px rgba(255, 182, 193, 0.5);
+        }
+
+        .soundboard button:active {
+            transform: scale(0.95);
+            box-shadow: 0 6px 15px rgba(255, 182, 193, 0.3);
+        }
+
+        @media(max-width:600px) {
+            .controls {
+                flex-direction: column;
+            }
+
+            input[type="range"] {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>🎧 Soundboard</h1>
+        <div class="controls">
+            <label>Volume:
+                <input id="volumeControl" type="range" min="0" max="1" step="0.01" />
+            </label>
+            <button id="muteBtn">Mute</button>
+        </div>
+
+        
+        <div class="soundboard" id="soundboard"></div>
+    </div>
+
+    <script>
+        const sounds = [
+            { name: "Dog", file: "sounds/dog.mp3" },
+            { name: "Cat", file: "sounds/cat.mp3" },
+            { name: "Clap", file: "sounds/clap.mp3" },
+            { name: "Pop", file: "sounds/pop.mp3" },
+            { name: "Ping", file: "sounds/ping.mp3" },
+            { name: "Laugh", file: "sounds/laugh.mp3" }
+        ];
+
+        const soundboard = document.getElementById("soundboard");
+        const volumeControl = document.getElementById("volumeControl");
+        const muteBtn = document.getElementById("muteBtn");
+
+        volumeControl.value = localStorage.getItem("soundVolume") || 0.5;
+        let isMuted = false;
+
+        sounds.forEach(sound => {
+            const btn = document.createElement("button");
+            btn.textContent = sound.name;
+            btn.dataset.soundFile = sound.file;
+            soundboard.appendChild(btn); // Directly inside soundboard
+        });
+
+        soundboard.addEventListener("click", (e) => {
+            if (e.target.tagName === "BUTTON") {
+                const audio = new Audio(e.target.dataset.soundFile);
+                audio.volume = isMuted ? 0 : volumeControl.value;
+                audio.play();
+            }
+        });
+
+        volumeControl.addEventListener("input", (e) => {
+            localStorage.setItem("soundVolume", e.target.value);
+        });
+
+        muteBtn.addEventListener("click", () => {
+            isMuted = !isMuted;
+            muteBtn.textContent = isMuted ? "Unmute" : "Mute";
+        });
+    </script>
+</body>
+
+</html>
